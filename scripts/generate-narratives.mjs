@@ -53,6 +53,7 @@ console.log(`\nmodel: ${MODEL}`);
 console.log(`generating ${targets.length} narrative${targets.length === 1 ? '' : 's'}\n`);
 
 let failures = 0;
+let written = 0;
 
 for (const entry of targets) {
   const label = entry.account.name.padEnd(30);
@@ -76,6 +77,7 @@ for (const entry of targets) {
     narrative.generatedWith = MODEL;
 
     cache[entry.account.id] = narrative;
+    written++;
     console.log(`  ${label} ok    ${entry.playId ?? '(no play)'}`);
   } catch (err) {
     failures++;
@@ -83,8 +85,14 @@ for (const entry of targets) {
   }
 }
 
-writeFileSync(OUT, JSON.stringify(cache, null, 2) + '\n');
-console.log(`\nwrote ${OUT}`);
+// Don't touch the committed cache if nothing succeeded — a bad key should be a
+// no-op, not a rewrite.
+if (written > 0) {
+  writeFileSync(OUT, JSON.stringify(cache, null, 2) + '\n');
+  console.log(`\nwrote ${written} narrative${written === 1 ? '' : 's'} to ${OUT}`);
+} else {
+  console.log(`\nno narratives generated; ${OUT} left untouched`);
+}
 
 if (failures) {
   console.error(`${failures} account${failures === 1 ? '' : 's'} failed; existing cache entries kept.`);
