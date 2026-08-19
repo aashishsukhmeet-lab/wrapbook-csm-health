@@ -1,0 +1,112 @@
+{
+  "acc_northlight": {
+    "situation": "Payroll is running on this account's own fourteen-day rhythm and trailing volume is up three percent. One block is active with the next already scheduled. A single low-severity access request is the only open case.",
+    "primaryDriver": "Nothing is degraded. Support health is the only component short of full, by half a point for one low-severity ticket.",
+    "playId": "P10_NONE",
+    "suggestedAction": {
+      "rationale": "Every scored component is at or near full and no other trigger fires. No CSM action is needed here this week — the account is behaving exactly as a steady episodic account should.",
+      "channel": "internal"
+    },
+    "draftMessage": "No action required. Northlight is at 99/100: payroll on a 12-day gap against a 14-day cadence, volume +3%, Block A active and Block B booked. The one open access request sits with support. Leaving in automated handling.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_redcliff": {
+    "situation": "Seventy days since the last payroll run, but this account's median gap between projects is ninety and Season 3 is scheduled. The twelve percent volume dip reflects the gap between blocks, not a decline.",
+    "primaryDriver": "Activity cadence measured against the account's own ninety-day rhythm — 0.78×, inside normal.",
+    "playId": "P10_NONE",
+    "suggestedAction": {
+      "rationale": "The only soft component is volume trend, and the scheduled next project accounts for it. No CSM action is needed — reaching out would spend attention confirming something the signals already establish.",
+      "channel": "internal"
+    },
+    "draftMessage": "No action required. The seventy-day payroll gap is inside Redcliff's own ninety-day cadence and Season 3 is booked. Noting it only so the gap is not read as churn on the next review.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_sable_vine": {
+    "situation": "Payroll ran nine days ago, so activity reads as normal. Trailing ninety-day volume is $268K against $670K prior — down sixty percent — with no active project and nothing scheduled behind it.",
+    "primaryDriver": "Volume trend at 0 of 25, with pipeline also at zero. Recent activity is masking the decline.",
+    "playId": "P2_VOLUME_DIAGNOSTIC",
+    "suggestedAction": {
+      "rationale": "A sixty percent drop with an empty slate is not a cadence gap — the last two jobs wrapped and nothing replaced them. The cause matters more than the symptom, so this is a diagnostic call rather than a check-in.",
+      "channel": "call"
+    },
+    "draftMessage": "Call agenda — Sable & Vine Studios\n\nOpen: last payroll ran nine days ago on the Cassia spot, so this is not a dormancy call.\n\nAsk:\n1. Trailing ninety-day payroll is $268K against $670K in the prior window. What changed?\n2. Nothing is on the slate after Cassia — is that a bidding gap, a budget shift, or work placed elsewhere?\n3. If bids are out, what is the expected award timing and volume?\n\nListen for: whether the drop is demand-side or whether another vendor is handling the shortfall.\n\nClose: agree a date to revisit once the next award lands.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_halyard": {
+    "situation": "Day forty-four, thirty-one days in setup against a ten-day benchmark. Banking and funding verification is blocked customer-side pending a voided check and bank letter. Salt & Static starts in eighteen days and cannot be funded without it.",
+    "primaryDriver": "Blocked onboarding item — banking and funding verified, customer-side, no response since day thirteen.",
+    "playId": "P3_ONBOARDING_NUDGE",
+    "suggestedAction": {
+      "rationale": "The block sits with the customer, so the move is a sequenced reminder naming the exact document outstanding rather than an internal escalation. The eighteen-day shoot date is what makes it urgent — crew cannot be paid until banking clears.",
+      "channel": "email"
+    },
+    "draftMessage": "Subject: Banking verification for Salt & Static — two items outstanding\n\nHi,\n\nWe are holding at one step on the Halyard Films setup: banking and funding verification. Two items are outstanding on your side:\n\n1. A voided check for the funding account\n2. A bank verification letter on institution letterhead\n\nEverything else has cleared — entity profile, workers' comp, and the Salt & Static project record are all complete. Banking is the only item between you and running payroll.\n\nSalt & Static starts in eighteen days. We need banking verified before then to fund the first crew payroll on time. Reply with both documents and we can usually clear verification within two business days.\n\nHappy to walk through either document on a quick call if that is easier.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_broadcast_row": {
+    "situation": "Six open cases, all low severity and all access or permissions requests. Volume is up twenty-two percent with two active projects and a third booked. Case count here is administrative churn, not a health signal.",
+    "primaryDriver": "Support health, and only on ticket count — no severity weight, no theme concentration.",
+    "playId": "P6_SUPPORT_ROUTE",
+    "suggestedAction": {
+      "rationale": "All six are low-severity access requests, which the model treats as noise rather than a pattern. No CSM action is needed — support owns these, and the only thing worth confirming is that the SLA is holding.",
+      "channel": "internal"
+    },
+    "draftMessage": "No CSM action required. Broadcast Row has six open tickets but every one is a low-severity access or permissions request — add a user, reset a login, remove a departed PA. Volume is up 22% with three projects on the slate. Confirm support SLA is holding and suppress from the queue.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_meridian": {
+    "situation": "Three open cases all on union fringe calculations — one high severity at twenty-three days, two medium. Volume is off eight percent with one active project. The concentration matters more than the count.",
+    "primaryDriver": "Three open cases sharing the union_fringe_calc theme, one aged past twenty-three days.",
+    "playId": "P5_THEME_ESCALATION",
+    "suggestedAction": {
+      "rationale": "Pension short, wrong health and welfare rate for dailies, missing vacation and holiday fringe on second unit — three symptoms of one calculation problem on Ridgeway Season 4. Closing them individually leaves the underlying setup wrong for the remaining weeks.",
+      "channel": "internal"
+    },
+    "draftMessage": "To: paymaster / support lead\nRe: Meridian Television Group — fringe calculation pattern on Ridgeway S4\n\nThree open cases on this account all land on union fringe calculation:\n\n• IATSE pension contribution short on week 6 (high, 23 days open)\n• Health & welfare rate wrong for dailies (medium, 11 days)\n• Vacation/holiday fringe missing on second unit (medium, 6 days)\n\nThree separate tickets on one theme reads as a configuration problem on the Season 4 setup, not three independent errors. Asking for a review of the fringe setup as a whole rather than ticket-by-ticket resolution.\n\nThe pension case is 23 days old and high severity. Ridgeway S4 is active with weeks left to run, so anything wrong now keeps recurring.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_ninth_street": {
+    "situation": "Scoring ninety-eight — payroll on cadence, volume flat, one active project. The MSA renews in twenty-eight days and there has been no CSM contact in ninety-four. The exposure is the date, not the health.",
+    "primaryDriver": "MSA renewal at twenty-eight days combined with ninety-four days of no CSM contact.",
+    "playId": "P7_RENEWAL_PREP",
+    "suggestedAction": {
+      "rationale": "Operationally there is nothing wrong, which is exactly what the renewal brief should evidence. The gap is relationship contact — ninety-four days ahead of a renewal is the risk, and the date is the reason to close it now.",
+      "channel": "email"
+    },
+    "draftMessage": "Subject: Ninth Street — renewal check-in ahead of the 15th\n\nHi,\n\nYour Wrapbook MSA comes up for renewal in about four weeks, so I wanted to get time on the calendar before then.\n\nWhere things stand from our side:\n\n• Payroll has run on schedule throughout the term — last run twenty days ago, in line with your normal cadence\n• Trailing ninety-day volume of $861K, flat against the prior period\n• One open item: an agency PO reference missing from an invoice, opened twelve days ago\n\nI would like to walk through the term, close out the invoicing item, and hear what is on the slate for next year so we set the renewal up to match.\n\nWould a thirty-minute call in the next week or so work?",
+    "generatedWith": "offline-cache"
+  },
+  "acc_palo_verde": {
+    "situation": "Nine days from onboarding start to first payroll, every checklist item complete. Trailing volume is $480K against $95K in the prior window, with two active projects and a third booked. Scoring ninety-nine.",
+    "primaryDriver": "Health at ninety-nine with volume climbing steeply — an expansion signal rather than a risk one.",
+    "playId": "P8_EXPANSION",
+    "suggestedAction": {
+      "rationale": "Health is above eighty and volume is climbing off a nine-day onboarding, which is the expansion trigger. At Tier 3 this routes as an automated introduction rather than CSM-executed, but the ramp is steep enough to be worth watching.",
+      "channel": "email"
+    },
+    "draftMessage": "Subject: A few things Palo Verde is not using yet\n\nHi,\n\nYou went from kickoff to first payroll in nine days, which is about as fast as this gets — and you are now running two projects with a third starting shortly.\n\nAt this volume a few things tend to become worth turning on:\n\n• AP automation — invoice capture and approval routing rather than manual entry\n• PO workflows — useful once more than one coordinator is committing spend\n• Additional entity setup — if Kestrel and Juniper work needs to sit under separate books\n\nNo urgency on any of it. If any of the three is already a pain point, I can set up a short walkthrough.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_tidewater": {
+    "situation": "Two hundred and ten days since the last payroll run against a sixty-day cadence — 3.5× this account's own gap. No projects, no open cases, and no CSM contact in two hundred and forty days. Silence on every signal.",
+    "primaryDriver": "Activity cadence at zero — 3.5× the account's own gap, with no pipeline and no payroll in either ninety-day window.",
+    "playId": "P9_WINBACK",
+    "suggestedAction": {
+      "rationale": "At 3.5× cadence with no cases and no contact in eight months, this is past a pipeline conversation. One win-back attempt establishes whether there is work coming or whether the account should be confirmed dormant and offboarded.",
+      "channel": "email"
+    },
+    "draftMessage": "Subject: Still the right time for Wrapbook?\n\nHi,\n\nIt has been a while — our records show the last payroll run through Wrapbook was on Low Country, and nothing since.\n\nRather than keep checking in, I would rather just ask directly: is there production work coming that we should be set up for, or has Tidewater moved payroll elsewhere for now?\n\nEither answer is genuinely fine. If there is something on the horizon, I will make sure your account and entity setup are current so you are not doing paperwork under a start date. If not, I will mark the account dormant and stop the emails.\n\nA one-line reply is all I need.",
+    "generatedWith": "offline-cache"
+  },
+  "acc_crosstown": {
+    "situation": "Two open AP invoicing cases, both medium and both aged past nineteen days, on the largest account in the book. Volume is off fourteen percent across three active projects. Both cases share a theme.",
+    "primaryDriver": "Two open cases concentrated on ap_invoicing, both aged past the fourteen-day threshold.",
+    "playId": "P5_THEME_ESCALATION",
+    "suggestedAction": {
+      "rationale": "Invoices posting to the wrong entity on Ironwood and a missing cost-centre split on Nightjar are the same class of problem on the same theme — an AP configuration issue across the entity structure, not two tickets. At Tier 1 this is CSM-executed.",
+      "channel": "internal"
+    },
+    "draftMessage": "To: paymaster / support lead\nRe: Crosstown Studios Group — AP posting pattern across two shows\n\nTwo open cases on this account, both on ap_invoicing and both ageing:\n\n• Ironwood S6 invoices posting to the wrong entity (medium, 26 days open)\n• Nightjar AP batch missing cost-centre split (medium, 19 days)\n\nDifferent shows, same class of error, which points at the entity and cost-centre configuration rather than two isolated mistakes. A third closed case on the same theme (Season 5 wrap reconciliation) suggests this is not new.\n\nThis is our largest account at $34.5M trailing with three active productions, so the posting structure needs to be right before Pale Harbor ramps. Asking for a review of the AP mapping across all entities rather than fixing the two open tickets in isolation.",
+    "generatedWith": "offline-cache"
+  }
+}
