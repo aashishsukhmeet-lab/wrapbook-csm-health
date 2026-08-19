@@ -116,6 +116,17 @@ two views — a partitioned priority queue and an account detail — and hold sn
 in component state, applied to the fixture before scoring so snoozing genuinely
 removes an account from the queue rather than hiding a row.
 
+## Deploying
+
+Static Vite build, no backend, no runtime environment variables. Vercel
+auto-detects the framework; the defaults are correct (build `npm run build`,
+output `dist`).
+
+**Do not set `VITE_ANTHROPIC_API_KEY` in a deployment.** Anything prefixed
+`VITE_` is inlined into the public JavaScript bundle at build time. Without it
+the live-API branch is tree-shaken out entirely — the deployed app reads only
+the committed `src/narratives.json`. That variable is for local development.
+
 ## Other documents
 
 | File | What it covers |
