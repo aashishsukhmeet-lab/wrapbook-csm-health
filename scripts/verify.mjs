@@ -138,7 +138,7 @@ console.log(`  Priority queue — ${queue.length} active, ${snoozed.length} snoo
 console.log('  ' + '─'.repeat(111));
 console.log(
   '  ' + pad('Rank', 6) + pad('#', 4) + pad('Account', 30) + pad('Band', 10) + padL('Prio', 8) +
-    '  = ' + padL('risk', 6) + ' × ' + padL('val', 5) + ' × ' + padL('urg', 4) + '   Play'
+    '  = (' + padL('risk', 5) + ' + ' + padL('urg', 3) + ') × ' + padL('val', 5) + '   Play'
 );
 console.log('  ' + '─'.repeat(111));
 for (const [i, e] of queue.entries()) {
