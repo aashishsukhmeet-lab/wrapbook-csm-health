@@ -129,7 +129,7 @@ function volumeComponent(account, s) {
 
   if (s.dormant) {
     return {
-      points: 0,
+      points: cfg.volume.dormantPoints,
       available,
       signal: 'No payroll in either 90-day window',
       detail: 'Both the trailing and prior 90-day windows are empty.',

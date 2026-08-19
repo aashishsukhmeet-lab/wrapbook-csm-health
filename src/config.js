@@ -46,6 +46,8 @@ export const scoring = {
 
   /** Percent change, payrollVolume90d vs payrollVolumePrior90d. First matching tier wins. */
   volume: {
+    /** Both 90-day windows empty on an account that has run payroll before. */
+    dormantPoints: 0,
     tiers: [
       { minChangePct: 0, points: 25 },
       { minChangePct: -20, points: 19 },
@@ -112,6 +114,13 @@ export const scoring = {
     volumeCreditFraction: 0.6,
   },
 };
+
+/**
+ * The score scale. Derived from the weights rather than declared, so the two
+ * can never drift apart — `risk = maxScore − healthScore` stays correct if a
+ * CS lead retunes the component weights.
+ */
+export const maxScore = Object.values(scoring.weights).reduce((a, b) => a + b, 0);
 
 /** Ordered high-to-low. First band whose `min` the score meets wins. */
 export const bands = [
@@ -358,6 +367,7 @@ Respond only with JSON, no markdown fences:
 
 export default {
   scoring,
+  maxScore,
   bands,
   priority,
   ui,

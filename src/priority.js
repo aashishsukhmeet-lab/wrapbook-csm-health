@@ -8,16 +8,16 @@
  * what "this week" means. Every multiplier and cut-off comes from config.js.
  */
 
-import { priority as cfg, tiers as tierCfg } from './config.js';
+import { priority as cfg, tiers as tierCfg, maxScore } from './config.js';
 import { daysUntil, isFuture } from './dates.js';
 import { scoreAccount } from './scoring.js';
 import { selectPlay } from './plays.js';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-/** 100 − healthScore. */
+/** maxScore − healthScore. */
 export function riskFor(healthScore) {
-  return 100 - healthScore;
+  return maxScore - healthScore;
 }
 
 /** annualPayrollVolume, log-scaled between fixed anchors and clamped to the multiplier range. */
