@@ -6,15 +6,14 @@
  * plays (P6, P10) and the snooze toggle matter as much as the ranking.
  */
 
+import { useState } from 'react';
 import { BandPill, humanize } from './ui.jsx';
 import { usd } from '../scoring.js';
-
-const NO_ACTION_PLAYS = ['P6_SUPPORT_ROUTE', 'P10_NONE'];
 
 function Row({ entry, rank, onSelect }) {
   const { account, score, playId, priority, factors, tierLabel, daysToRenewal } = entry;
   const openCases = entry.bundle.cases.filter((c) => c.status === 'open').length;
-  const quiet = NO_ACTION_PLAYS.includes(playId) || entry.snoozed;
+  const quiet = entry.play?.requiresCsm === false || entry.snoozed;
 
   return (
     <tr
@@ -61,17 +60,52 @@ function Row({ entry, rank, onSelect }) {
   );
 }
 
-export default function ListView({ queue, snoozed, showSnoozed, onToggleSnoozed, onSelect }) {
-  const needsAttention = queue.filter((e) => !NO_ACTION_PLAYS.includes(e.playId)).length;
+/** Collapsible band across the table for a partition that is not the working queue. */
+function GroupHeader({ open, onToggle, label, count, payroll, note }) {
+  return (
+    <tr className="border-y border-slate-200 bg-slate-100/70">
+      <td colSpan={8} className="px-4 py-2">
+        <button
+          onClick={onToggle}
+          className="flex w-full items-baseline gap-2 text-left text-[11px] uppercase tracking-wide text-slate-600 hover:text-slate-900"
+        >
+          <span className="w-3 text-slate-400">{open ? '▾' : '▸'}</span>
+          <span className="font-medium">
+            {label} ({count})
+          </span>
+          <span className="normal-case tracking-normal text-slate-400">
+            {payroll} annual payroll · {note}
+          </span>
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+const sumPayroll = (entries) => entries.reduce((a, e) => a + e.account.annualPayrollVolume, 0);
+
+export default function ListView({ queue, noAction, snoozed, showSnoozed, onToggleSnoozed, onSelect }) {
+  const [showNoAction, setShowNoAction] = useState(false);
+
+  const total = queue.length + noAction.length + snoozed.length;
+  const queuePayroll = sumPayroll(queue);
+  const atRiskPayroll = sumPayroll(
+    [...queue, ...noAction].filter((e) => e.score.band.id !== 'healthy')
+  );
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Priority queue</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {needsAttention} of {queue.length + snoozed.length} accounts need a CSM this week ·{' '}
-            {queue.length - needsAttention} routed to automation · {snoozed.length} snoozed
+          <p className="mt-0.5 text-sm text-slate-700">
+            <span className="font-medium">{queue.length}</span> of {total} accounts need a CSM this
+            week · <span className="font-medium">{usd(queuePayroll)}</span> annual payroll in the
+            queue, <span className="font-medium">{usd(atRiskPayroll)}</span> of it below Healthy
+          </p>
+          <p className="mt-0.5 text-xs text-slate-400">
+            {noAction.length} routed to automation · {snoozed.length} snoozed · Wrapbook bills a
+            percentage of payroll, so dollars at risk matter more than account count
           </p>
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
@@ -103,13 +137,34 @@ export default function ListView({ queue, snoozed, showSnoozed, onToggleSnoozed,
             {queue.map((entry, i) => (
               <Row key={entry.account.id} entry={entry} rank={i + 1} onSelect={onSelect} />
             ))}
+
+            {noAction.length > 0 && (
+              <>
+                <GroupHeader
+                  open={showNoAction}
+                  onToggle={() => setShowNoAction((v) => !v)}
+                  label="No action needed"
+                  count={noAction.length}
+                  payroll={usd(sumPayroll(noAction))}
+                  note="the rules engine says nothing is required here"
+                />
+                {showNoAction &&
+                  noAction.map((entry) => (
+                    <Row key={entry.account.id} entry={entry} rank={null} onSelect={onSelect} />
+                  ))}
+              </>
+            )}
+
             {showSnoozed && snoozed.length > 0 && (
               <>
-                <tr className="bg-slate-50">
-                  <td colSpan={8} className="px-4 py-1.5 text-[11px] uppercase tracking-wide text-slate-400">
-                    Snoozed — excluded from the queue
-                  </td>
-                </tr>
+                <GroupHeader
+                  open
+                  onToggle={onToggleSnoozed}
+                  label="Snoozed"
+                  count={snoozed.length}
+                  payroll={usd(sumPayroll(snoozed))}
+                  note="excluded from the queue entirely"
+                />
                 {snoozed.map((entry) => (
                   <Row key={entry.account.id} entry={entry} rank={null} onSelect={onSelect} />
                 ))}

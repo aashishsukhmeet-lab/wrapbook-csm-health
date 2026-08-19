@@ -180,7 +180,12 @@ export const playThresholds = {
 };
 
 /**
- * The play table. `when` receives a derived context (see plays.js buildContext)
+ * The play table. `requiresCsm: false` marks a play whose answer is "nobody
+ * needs to do anything" — those accounts are partitioned out of the working
+ * queue rather than ranked inside it. Being able to say that confidently is
+ * what makes the queue trustworthy at 500 accounts.
+ *
+ * `when` receives a derived context (see plays.js buildContext)
  * and returns a boolean. Trigger conditions, channels and evaluation order are
  * all configuration; the engine only walks the list.
  *
@@ -192,6 +197,7 @@ export const playThresholds = {
 export const plays = {
   P1_PIPELINE_CHECK: {
     id: 'P1_PIPELINE_CHECK',
+    requiresCsm: true,
     route: 'CSM',
     action: "Ask what's next on the slate; confirm they're still bidding work",
     channel: 'call',
@@ -201,6 +207,7 @@ export const plays = {
 
   P2_VOLUME_DIAGNOSTIC: {
     id: 'P2_VOLUME_DIAGNOSTIC',
+    requiresCsm: true,
     route: 'CSM',
     action: 'Diagnose the drop — lost bids, budget shift, or work moving to a competitor',
     channel: 'call',
@@ -214,6 +221,7 @@ export const plays = {
 
   P3_ONBOARDING_NUDGE: {
     id: 'P3_ONBOARDING_NUDGE',
+    requiresCsm: true,
     route: 'Automated → CSM',
     action: 'Sequenced reminder to the blocking contact with the specific item named',
     channel: 'email',
@@ -223,6 +231,7 @@ export const plays = {
 
   P4_ONBOARDING_ESCALATE: {
     id: 'P4_ONBOARDING_ESCALATE',
+    requiresCsm: true,
     route: 'CSM (internal)',
     action: 'Escalate internally; own the unblock and set a date with the customer',
     channel: 'internal',
@@ -232,6 +241,7 @@ export const plays = {
 
   P5_THEME_ESCALATION: {
     id: 'P5_THEME_ESCALATION',
+    requiresCsm: true,
     route: 'CSM (internal)',
     action: 'Loop in the paymaster or support lead on the pattern, not the individual tickets',
     channel: 'internal',
@@ -241,6 +251,7 @@ export const plays = {
 
   P6_SUPPORT_ROUTE: {
     id: 'P6_SUPPORT_ROUTE',
+    requiresCsm: false,
     route: 'Automated',
     action: 'No CSM action. Confirm support SLA is holding; suppress from queue',
     channel: null,
@@ -253,6 +264,7 @@ export const plays = {
 
   P7_RENEWAL_PREP: {
     id: 'P7_RENEWAL_PREP',
+    requiresCsm: true,
     route: 'Automated brief → CSM',
     action: 'Generate a renewal brief (volume trend, case history, value delivered); CSM runs the conversation',
     channel: 'email',
@@ -262,6 +274,7 @@ export const plays = {
 
   P8_EXPANSION: {
     id: 'P8_EXPANSION',
+    requiresCsm: true,
     route: 'Automated → CSM at Tier 1',
     action: 'Introduce AP automation, PO workflows, or additional entity setup',
     channel: 'email',
@@ -274,6 +287,7 @@ export const plays = {
 
   P9_WINBACK: {
     id: 'P9_WINBACK',
+    requiresCsm: true,
     route: 'CSM',
     action: 'One win-back attempt, then confirm dormant or offboard',
     channel: 'email',
@@ -287,6 +301,7 @@ export const plays = {
 
   P10_NONE: {
     id: 'P10_NONE',
+    requiresCsm: false,
     route: 'Automated',
     action: 'No action. Excluded from queue',
     channel: null,
@@ -333,6 +348,13 @@ export const tiers = {
   ],
 };
 
+/**
+ * NOT IMPLEMENTED — design intent only, deliberately kept rather than deleted.
+ * Nothing evaluates these. Three of the four need data a static fixture cannot
+ * hold: a previous scoring cycle's band (score history), automated-send
+ * attempt counts, and response detection. All three are core build; see
+ * CONFIG-VS-BUILD.md. The values below record what should fire, not what does.
+ */
 export const promotion = {
   /** A Tier 2/3 account enters the human queue when any of these fire. */
   bandDropFullBand: true,

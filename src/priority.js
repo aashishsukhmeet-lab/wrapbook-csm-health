@@ -77,21 +77,37 @@ export function assignTiers(entries) {
   return entries;
 }
 
+/** True when the selected play needs a human. No play at all still needs one. */
+export function requiresCsm(entry) {
+  return entry.play ? entry.play.requiresCsm !== false : true;
+}
+
 /**
- * Evaluate the whole book and rank it.
+ * Evaluate the whole book and partition it.
  *
- * Snoozed accounts are excluded from the queue entirely, per spec section 4.
- * They are still returned (evaluated and ranked) so the list view can reveal
- * them behind a toggle without recomputing.
+ * Three groups, not one ranked list:
+ *  - `queue`    accounts a CSM should work, ranked
+ *  - `noAction` accounts whose selected play is explicitly "nothing to do"
+ *               (P6, P10). Ranking them alongside real work would imply a
+ *               no-action account can be more urgent than an actionable one.
+ *  - `snoozed`  excluded entirely, per spec section 4
+ *
+ * The priority formula is unchanged — this is a partition, not a re-weighting.
+ * An account with no play at all stays in `queue`: the engine having nothing to
+ * offer on an unhealthy account is precisely when a human should look.
  */
 export function buildQueue(book) {
   const entries = assignTiers(book.map(evaluateAccount));
   const byPriority = (a, b) => b.priority - a.priority || a.account.name.localeCompare(b.account.name);
 
   const all = [...entries].sort(byPriority);
+  const active = all.filter((e) => !e.snoozed);
+
   return {
     all,
-    queue: all.filter((e) => !e.snoozed),
+    active,
+    queue: active.filter(requiresCsm),
+    noAction: active.filter((e) => !requiresCsm(e)),
     snoozed: all.filter((e) => e.snoozed),
   };
 }

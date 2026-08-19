@@ -129,42 +129,54 @@ console.log('');
 // Priority queue
 // ---------------------------------------------------------------------------
 
-const { queue, snoozed } = buildQueue(book);
+const { queue, noAction, snoozed, active } = buildQueue(book);
 const numberOf = new Map(EXPECTED.map((e) => [e.id, e.n]));
-const rankOf = (id) => queue.findIndex((e) => e.account.id === id) + 1;
-const entryOf = (id) => queue.find((e) => e.account.id === id);
+const entryOf = (id) => active.find((e) => e.account.id === id);
+const inQueue = (id) => queue.some((e) => e.account.id === id);
+const inNoAction = (id) => noAction.some((e) => e.account.id === id);
+const sumPayroll = (es) => es.reduce((a, e) => a + e.account.annualPayrollVolume, 0);
+const money = (n) => `$${(n / 1_000_000).toFixed(2)}M`;
 
-console.log(`  Priority queue — ${queue.length} active, ${snoozed.length} snoozed and excluded`);
+function row(e, rank) {
+  const f = e.factors;
+  return (
+    '  ' + pad(rank ?? '—', 6) + pad(numberOf.get(e.account.id) ?? '?', 4) + pad(e.account.name, 30) +
+    pad(e.score.band.label, 10) + padL(e.priority.toFixed(2), 8) + '  = (' +
+    padL(f.risk.toFixed(1), 5) + ' + ' + padL(f.urgencyBonus, 3) + ') × ' +
+    padL(f.value.toFixed(2), 5) + '   ' + (e.playId ?? '(no play)')
+  );
+}
+
+const atRisk = active.filter((e) => e.score.band.id !== 'healthy');
+console.log(
+  `  Priority queue — ${queue.length} need a CSM · ${money(sumPayroll(queue))} annual payroll, ` +
+    `${money(sumPayroll(atRisk))} below Healthy`
+);
 console.log('  ' + '─'.repeat(111));
 console.log(
   '  ' + pad('Rank', 6) + pad('#', 4) + pad('Account', 30) + pad('Band', 10) + padL('Prio', 8) +
     '  = (' + padL('risk', 5) + ' + ' + padL('urg', 3) + ') × ' + padL('val', 5) + '   Play'
 );
 console.log('  ' + '─'.repeat(111));
-for (const [i, e] of queue.entries()) {
-  const f = e.factors;
-  console.log(
-    '  ' + pad(i + 1, 6) + pad(numberOf.get(e.account.id) ?? '?', 4) + pad(e.account.name, 30) +
-      pad(e.score.band.label, 10) + padL(e.priority.toFixed(2), 8) + '  = (' +
-      padL(f.risk.toFixed(1), 5) + ' + ' + padL(f.urgencyBonus, 3) + ') × ' +
-      padL(f.value.toFixed(2), 5) + '   ' + (e.playId ?? '(no play)')
-  );
-}
-for (const e of snoozed) {
-  console.log(
-    '  ' + pad('—', 6) + pad(numberOf.get(e.account.id) ?? '?', 4) + pad(e.account.name, 30) +
-      pad(e.score.band.label, 10) + padL(e.priority.toFixed(2), 8) + '  = (snoozed until ' +
-      e.account.snoozedUntil + ')'
-  );
-}
+for (const [i, e] of queue.entries()) console.log(row(e, i + 1));
+
+console.log('  ' + '─'.repeat(111));
+console.log(`  No action needed — ${noAction.length} · ${money(sumPayroll(noAction))} annual payroll`);
+for (const e of noAction) console.log(row(e, null));
+
+console.log('  ' + '─'.repeat(111));
+console.log(`  Snoozed — ${snoozed.length} · excluded from the queue entirely`);
+for (const e of snoozed) console.log(row(e, null) + `  (until ${e.account.snoozedUntil})`);
 console.log('  ' + '─'.repeat(111));
 console.log('');
 
 const ASSERTIONS = [
   {
-    label: 'Account 5 does not top the queue',
-    pass: () => rankOf('acc_broadcast_row') !== 1,
-    note: () => `ranks ${rankOf('acc_broadcast_row')} of ${queue.length}`,
+    // Stronger than "does not rank first": #5 is six low-severity access
+    // tickets, so it should not be in the CSM's working queue at all.
+    label: 'Account 5 is routed to automation, not the CSM queue',
+    pass: () => inNoAction('acc_broadcast_row') && !inQueue('acc_broadcast_row'),
+    note: () => `play ${entryOf('acc_broadcast_row').playId}`,
   },
   {
     label: 'Account 6 outranks account 5',
@@ -182,13 +194,14 @@ const ASSERTIONS = [
       `#4 ${entryOf('acc_halyard').priority} (At Risk, $0 trailing)`,
   },
   {
-    label: 'Renewal cliff (#7) outranks every no-action account',
-    pass: () =>
-      entryOf('acc_ninth_street').priority > entryOf('acc_redcliff').priority &&
-      entryOf('acc_ninth_street').priority > entryOf('acc_broadcast_row').priority,
-    note: () =>
-      `#7 ${entryOf('acc_ninth_street').priority} vs #2 ${entryOf('acc_redcliff').priority} (P10_NONE) ` +
-      `and #5 ${entryOf('acc_broadcast_row').priority} (P6_SUPPORT_ROUTE)`,
+    label: 'Renewal cliff (#7) is in the working queue',
+    pass: () => inQueue('acc_ninth_street'),
+    note: () => `rank ${queue.findIndex((e) => e.account.id === 'acc_ninth_street') + 1} of ${queue.length}`,
+  },
+  {
+    label: 'No no-action account sits in the working queue',
+    pass: () => queue.every((e) => e.play == null || e.play.requiresCsm !== false),
+    note: () => `${noAction.length} partitioned out`,
   },
   {
     label: 'Every account has a cached narrative',
@@ -198,12 +211,9 @@ const ASSERTIONS = [
   {
     // A weight or trigger change can move a play without touching the cache.
     label: 'Cached narratives match the selected play',
-    pass: () =>
-      [...queue, ...snoozed].every((e) => (narratives[e.account.id]?.playId ?? null) === e.playId),
+    pass: () => all().every((e) => (narratives[e.account.id]?.playId ?? null) === e.playId),
     note: () => {
-      const stale = [...queue, ...snoozed].filter(
-        (e) => (narratives[e.account.id]?.playId ?? null) !== e.playId
-      );
+      const stale = all().filter((e) => (narratives[e.account.id]?.playId ?? null) !== e.playId);
       return stale.length
         ? `stale: ${stale.map((e) => e.account.name).join(', ')} — re-run npm run narratives`
         : 'all current';
@@ -211,10 +221,14 @@ const ASSERTIONS = [
   },
   {
     label: 'Snoozed accounts are excluded from the queue',
-    pass: () => queue.every((e) => !e.snoozed),
+    pass: () => [...queue, ...noAction].every((e) => !e.snoozed),
     note: () => `${snoozed.length} held out`,
   },
 ];
+
+function all() {
+  return [...active, ...snoozed];
+}
 
 console.log('  Priority requirements (build spec §2, testable only once ranked)');
 console.log('  ' + '─'.repeat(111));

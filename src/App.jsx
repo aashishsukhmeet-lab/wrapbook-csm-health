@@ -32,7 +32,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [showSnoozed, setShowSnoozed] = useState(false);
 
-  const { all, queue, snoozed } = useMemo(() => buildQueue(bookWith(snoozeOverrides)), [snoozeOverrides]);
+  const { all, queue, noAction, snoozed } = useMemo(() => buildQueue(bookWith(snoozeOverrides)), [snoozeOverrides]);
   const selected = all.find((e) => e.account.id === selectedId) ?? null;
 
   const snooze = (id) => setSnoozeOverrides((s) => ({ ...s, [id]: daysFromNow(ui.snoozeDurationDays) }));
@@ -62,6 +62,7 @@ export default function App() {
         ) : (
           <ListView
             queue={queue}
+            noAction={noAction}
             snoozed={snoozed}
             showSnoozed={showSnoozed}
             onToggleSnoozed={() => setShowSnoozed((v) => !v)}
